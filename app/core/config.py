@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     )
 
     APP_NAME: str = "Gym Booking Assistant"
+    APP_VERSION: str = "0.3.0"
     GYM_NAME: str = Field(default="Pulse Fitness Center", min_length=3)
     LOG_LEVEL: LogLevel = LogLevel.INFO
 
@@ -31,7 +32,7 @@ class Settings(BaseSettings):
 
     # The gym's information: the file must exist
     GYM_INFO_PATH: FilePath = BASE_DIR / "data" / "gym_info.md"
-
+    CLASSES_PATH: FilePath = BASE_DIR / "data" / "classes.json" 
     # Warn in the log when one question sends more tokens than this
     PROMPT_TOKENS_WARNING: int = Field(default=3000, gt=0)
 

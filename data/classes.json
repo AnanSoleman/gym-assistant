@@ -1,0 +1,9 @@
+[
+  {"id": 1, "class_type": "zumba",    "coach": "Hana",  "day": "sunday",    "time": "18:00", "capacity": 15},
+  {"id": 2, "class_type": "pilates",  "coach": "Sara",  "day": "sunday",    "time": "19:30", "capacity": 15},
+  {"id": 3, "class_type": "zumba",    "coach": "Hana",  "day": "tuesday",   "time": "18:00", "capacity": 15},
+  {"id": 4, "class_type": "yoga",     "coach": "Sara",  "day": "tuesday",   "time": "19:30", "capacity": 15},
+  {"id": 5, "class_type": "yoga",     "coach": "Sara",  "day": "thursday",  "time": "19:00", "capacity": 15},
+  {"id": 6, "class_type": "crossfit", "coach": "Omar",  "day": "saturday",  "time": "07:00", "capacity": 15},
+  {"id": 7, "class_type": "hiit",     "coach": "Omar",  "day": "monday",    "time": "07:00", "capacity": 15}
+]

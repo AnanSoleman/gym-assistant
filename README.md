@@ -40,7 +40,7 @@ Built step by step in the course *AI Engineering with Python* (Program 1).
 From the project folder (the one with `pyproject.toml`):
 
 ```bash
-uv run python -m app.main
+uv run fastapi dev
 ```
 
 Then ask a question, for example:
