@@ -15,7 +15,8 @@ class Role(StrEnum):
     USER = "user"
     ASSISTANT = "assistant"
 
-    class ClassType(StrEnum):
+
+class ClassType(StrEnum):
     """The kinds of group class the gym runs."""
     YOGA = "yoga"
     PILATES = "pilates"
