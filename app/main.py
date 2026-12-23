@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from pydantic import ValidationError
 
 from app.api.errors import add_error_handlers
-from app.api.routes import bookings, chat, classes, health
+from app.api.routes import bookings, chat, classes,documents , health
 from app.core.config import get_settings
 from app.core.logging import setup_logging
 from app.providers.llm.openai_compatible import OpenAICompatibleLLM
@@ -15,6 +15,11 @@ from app.repositories.bookings import InMemoryBookingRepository
 from app.repositories.classes import ClassRepository
 from app.services.answer import AnswerService
 from app.services.booking import BookingService
+from app.repositories.documents import InMemoryDocumentRepository  
+from app.repositories.files import FileStore
+from app.api.limits import BodySizeLimit 
+from app.services.ingestion import IngestionService
+
 
 logger = logging.getLogger("app.main")
 
@@ -29,6 +34,11 @@ async def lifespan(app: FastAPI):
         ClassRepository(settings.CLASSES_PATH),
         InMemoryBookingRepository(),
     )
+    app.state.ingestion_service = IngestionService(
+        FileStore(settings.UPLOAD_DIR, settings.max_upload_bytes),
+        InMemoryDocumentRepository(),
+        settings,
+    )
     logger.info("%s is ready", settings.APP_NAME)
     yield
     logger.info("%s is shutting down", settings.APP_NAME)
@@ -39,6 +49,12 @@ def create_app() -> FastAPI:
     try:
         settings = get_settings()
     except ValidationError as error:
+        problems = []   
+    
+        for problem in error.errors():
+            # A rule about two settings together (like CHUNK_OVERLAP) has no single field name
+            name = problem["loc"][0] if problem["loc"] else "settings"
+            problems.append(f"  {name}: {problem['msg']}")
         # Show only the setting's name and the problem, never the values (they may be secrets)
         problems = [f"  {problem['loc'][0]}: {problem['msg']}" for problem in error.errors()]
         sys.exit("Configuration error. Check your .env file:\n" + "\n".join(problems))
@@ -48,17 +64,18 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.APP_NAME,
         version=settings.APP_VERSION,
-        description=f"Answers gym questions and books classes at {settings.GYM_NAME}.",
+        description=f"Answers gym questions, books classes and takes in gym documents at {settings.GYM_NAME}.",
         lifespan=lifespan,
     )
     app.state.settings = settings
-
+    app.add_middleware(BodySizeLimit, max_bytes=settings.max_upload_bytes + 64 * 1024)
     # 3. One error shape for everything, then one router per feature
     add_error_handlers(app)
     app.include_router(health.router)
     app.include_router(chat.router)
     app.include_router(classes.router)
     app.include_router(bookings.router)
+    app.include_router(documents.router)
     return app
 
 
